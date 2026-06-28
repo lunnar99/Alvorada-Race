@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <title>Painel Admin | Alvorada Race</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .counter {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .card-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+            border-radius: 10px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .table-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 16px 20px;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: #141e30;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        tr:last-child {
+            border: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .phone-link {
+            color: #38bdf8;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .phone-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .carrossel-manager {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin-top: 24px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .carrossel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            gap: 50px;
+        }
+
+        .carrossel-header h2 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .tempo-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tempo-group label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .tempo-group input {
+            width: 70px;
+            padding: 6px 10px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .slides-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .slide-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .previews-wrapper {
+            display: flex;
+            flex-direction: column;
+            /* Altera de linha para coluna */
+            gap: 15px;
+        }
+
+        .preview-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .preview-box span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .slide-preview-container {
+            width: 100%;
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .preview-pc {
+            height: 60px;
+        }
+
+        .preview-mobile {
+            height: 90px;
+        }
+
+        .slide-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slide-inputs input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .file-upload-btn {
+            display: block;
+            text-align: center;
+            background-color: var(--bg-secondary);
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .slide-file {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .carrossel-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            margin-top: 10px;
+            gap: 20px;
+        }
+
+        .carrossel-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .btn-danger:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .carrossel-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .tempo-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .slides-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .slide-card {
+                padding: 12px;
+            }
+
+            .preview-pc {
+                height: 100px;
+                /* Aumenta a altura no mobile para melhor visualização do clique */
+            }
+
+            .preview-mobile {
+                height: 140px;
+            }
+
+            .carrossel-footer {
+                flex-direction: column-reverse;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .carrossel-actions,
+            .btn-primary,
+            .btn-secondary {
+                width: 100%;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                text-align: center;
+                padding: 12px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Alvorada Race <span>• Dashboard</span></h1>
+        </header>
+
+        <div class="stats-grid">
+            <div class="card">
+                <div class="card-info">
+                    <h3>Acessos Únicos</h3>
+                    <div class="counter" id="uniqueViews">0</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <div class="card">
+                <div class="card-info">
+                    <h3>Clicaram no CTA</h3>
+                    <div class="counter" id="ctaClicks" style="color: #38bdf8;">0</div>
+                </div>
+                <div class="card-icon" style="background: rgba(56, 189, 248, 0.1); color: #38bdf8;"><i
+                        class="fa-solid fa-mouse-pointer"></i></div>
+            </div>
+            <div class="card">
+                <div class="card-info">
+                    <h3>Total de Leads</h3>
+                    <div class="counter" id="totalLeads">0</div>
+                </div>
+                <div class="card-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i
+                        class="fa-solid fa-id-card"></i></div>
+            </div>
+        </div>
+
+        <div class="card carrossel-manager">
+            <div class="carrossel-header">
+                <h2>Gerenciar Carrossel</h2>
+                <div class="tempo-group">
+                    <label for="carrosselTempo">Rotação (segundos):</label>
+                    <input type="number" id="carrosselTempo" value="5" min="1">
+                </div>
+            </div>
+
+            <div id="listaSlides" class="slides-grid"></div>
+
+            <div class="carrossel-footer">
+                <button type="button" class="btn-secondary" onclick="adicionarCampoSlide()">+ Novo Slide</button>
+                <div class="carrossel-actions">
+                    <button type="button" class="btn-primary" onclick="salvarCarrossel()">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function adicionarCampoSlide(imgUrl = '', imgMobileUrl = '', linkUrl = '') {
+                const container = document.getElementById('listaSlides');
+                const index = container.children.length;
+
+                const placeholderPc = 'https://placehold.co/1920x400/1e293b/94a3b8?text=PC+1920x400';
+                const placeholderMobile = 'https://placehold.co/1080x600/1e293b/94a3b8?text=Mobile+1080x600';
+
+                const div = document.createElement('div');
+                div.className = 'slide-card';
+                div.innerHTML = `
+        <div class="previews-wrapper">
+            <div class="preview-box">
+                <span>PC (1920x400)</span>
+                <div class="slide-preview-container preview-pc" style="cursor: pointer;" onclick="document.getElementById('file_pc_${index}').click()">
+                    <img class="slide-preview" src="${imgUrl || placeholderPc}" id="preview_pc_${index}">
+                </div>
+                <input type="file" id="file_pc_${index}" class="slide-file pc-file" accept="image/*" style="display: none;" onchange="atualizarPreview(this, 'pc', ${index})">
+            </div>
+            <div class="preview-box">
+                <span>Mobile (1080x600)</span>
+                <div class="slide-preview-container preview-mobile" style="cursor: pointer;" onclick="document.getElementById('file_mobile_${index}').click()">
+                    <img class="slide-preview" src="${imgMobileUrl || placeholderMobile}" id="preview_mobile_${index}">
+                </div>
+                <input type="file" id="file_mobile_${index}" class="slide-file mobile-file" accept="image/*" style="display: none;" onchange="atualizarPreview(this, 'mobile', ${index})">
+            </div>
+        </div>
+        
+        <div class="slide-inputs" style="margin-top: 5px;">
+            <input type="text" class="slide-link" value="${linkUrl}" placeholder="Link de destino (Opcional)">
+            <input type="hidden" class="slide-existing-pc" value="${imgUrl}">
+            <input type="hidden" class="slide-existing-mobile" value="${imgMobileUrl}">
+        </div>
+        <button type="button" class="btn-danger" onclick="this.parentElement.remove()">Remover Slide</button>
+    `;
+                container.appendChild(div);
+            }
+
+            function atualizarPreview(input, tipo, index) {
+                if (input.files && input.files[0]) {
+                    const labelId = `file_${tipo}_label_${index}`;
+                    const previewId = `preview_${tipo}_${index}`;
+
+                    document.getElementById(labelId).innerHTML = `<i class="fa-solid fa-file-image"></i> ${input.files[0].name.substring(0, 15)}...`;
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        document.getElementById(previewId).src = e.target.result;
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            async function carregarDadosAdminCarrossel() {
+                const res = await fetch('https://api.alvoradarace.com.br/api/carousel');
+                const dados = await res.json();
+
+                document.getElementById('carrosselTempo').value = (dados.intervalo || 5000) / 1000;
+                document.getElementById('listaSlides').innerHTML = '';
+
+                if (dados.slides) {
+                    dados.slides.forEach(s => adicionarCampoSlide(s.img, s.imgMobile || '', s.link));
+                }
+            }
+
+            async function salvarCarrossel() {
+                const formData = new FormData();
+                formData.append('intervalo', document.getElementById('carrosselTempo').value * 1000);
+
+                const cards = document.querySelectorAll('.slide-card');
+                formData.append('totalSlides', cards.length);
+
+                cards.forEach((card, index) => {
+                    const filePc = card.querySelector('.pc-file').files[0];
+                    const fileMobile = card.querySelector('.mobile-file').files[0];
+
+                    formData.append(`link_${index}`, card.querySelector('.slide-link').value.trim());
+                    formData.append(`existing_pc_${index}`, card.querySelector('.slide-existing-pc').value);
+                    formData.append(`existing_mobile_${index}`, card.querySelector('.slide-existing-mobile').value);
+
+                    if (filePc) formData.append(`file_pc_${index}`, filePc);
+                    if (fileMobile) formData.append(`file_mobile_${index}`, fileMobile);
+                });
+
+                try {
+                    const res = await fetch('https://api.alvoradarace.com.br/api/carousel', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    if (res.ok) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sucesso!',
+                            text: 'Carrossel atualizado com sucesso!',
+                            background: '#1e293b',
+                            color: '#f8fafc',
+                            confirmButtonColor: '#10b981'
+                        });
+                        carregarDadosAdminCarrossel();
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro!',
+                            text: 'Erro ao salvar no servidor.',
+                            background: '#1e293b',
+                            color: '#f8fafc',
+                            confirmButtonColor: '#ef4444'
+                        });
+                    }
+                } catch (erro) {
+                    console.error(erro);
+                }
+            }
+
+            carregarDadosAdminCarrossel();
+        </script>
+
+        <div class="table-section">
+            <div class="table-header">
+                <h2>Interessados nas Etapas</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>WhatsApp / Telefone</th>
+                            <th>E-mail</th>
+                            <th>Etapa</th>
+                            <th>Data Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTable">
+                        <tr>
+                            <td colspan="5" class="empty-state">Carregando dados...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://api.alvoradarace.com.br/api/dashboard';
+
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                document.getElementById('uniqueViews').innerText = data.totalViews;
+                document.getElementById('ctaClicks').innerText = data.ctaClicks;
+                document.getElementById('totalLeads').innerText = data.leads.length;
+
+                const tbody = document.getElementById('leadsTable');
+                tbody.innerHTML = '';
+
+                if (data.leads.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhum registro encontrado até o momento.</td></tr>';
+                    return;
+                }
+
+                data.leads.reverse().forEach(lead => {
+                    const cleanPhone = (lead.phone || '').replace(/\D/g, '');
+                    const row = `<tr>
+                        <td><strong>${lead.name || 'Não informado'}</strong></td>
+                        <td>
+                            ${lead.phone ? `
+                            <a href="https://wa.me/${cleanPhone}" target="_blank" class="phone-link">
+                                <i class="fa-brands fa-whatsapp"></i> ${lead.phone}
+                            </a>` : 'Não informado'}
+                        </td>
+                        <td>${lead.email || 'Não informado'}</td>
+                        <td><span class="badge">${lead.stage || 'Geral'}</span></td>
+                        <td style="color: var(--text-muted); font-size: 0.9rem;">${lead.date || '—'}</td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            } catch (error) {
+                console.error("Erro ao buscar dados do dashboard:", error);
+            }
+        }
+
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 5000);
+    </script>
+</body>
+
+</html>
