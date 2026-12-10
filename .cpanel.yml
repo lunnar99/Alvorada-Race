@@ -1,11 +1,6 @@
 ---
 deployment:
   tasks:
-    - /bin/date > ../../deploy-log.txt 2>&1
-    - /bin/ls -l --time-style=full-iso index.html style.css script.js >> ../../deploy-log.txt 2>&1
-    - /bin/ls -l --time-style=full-iso ../../public_html/index.html ../../public_html/style.css >> ../../deploy-log.txt 2>&1
-    - /bin/cp -fv index.html script.js style.css ../../public_html/ >> ../../deploy-log.txt 2>&1
-    - /bin/cp -Rfv paginas ../../public_html/ >> ../../deploy-log.txt 2>&1
-    - /bin/cp -Rfv assets ../../public_html/ >> ../../deploy-log.txt 2>&1
-    - /bin/ls -l --time-style=full-iso ../../public_html/index.html ../../public_html/style.css >> ../../deploy-log.txt 2>&1
-    - /bin/echo "fim" >> ../../deploy-log.txt
+    - /bin/cp -f index.html script.js style.css ../../alvoradarace.com.br/
+    - /bin/cp -Rf paginas ../../alvoradarace.com.br/
+    - /bin/cp -Rf assets ../../alvoradarace.com.br/
