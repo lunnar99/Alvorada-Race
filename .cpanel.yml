@@ -1,9 +1,11 @@
 ---
 deployment:
   tasks:
-    - /bin/pwd > ../../deploy-log.txt 2>&1
-    - /bin/ls -d ../../public_html >> ../../deploy-log.txt 2>&1
-    - /bin/cp index.html script.js style.css ../../public_html/ >> ../../deploy-log.txt 2>&1
-    - /bin/cp -R paginas ../../public_html/ >> ../../deploy-log.txt 2>&1
-    - /bin/cp -R assets ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/date > ../../deploy-log.txt 2>&1
+    - /bin/ls -l --time-style=full-iso index.html style.css script.js >> ../../deploy-log.txt 2>&1
+    - /bin/ls -l --time-style=full-iso ../../public_html/index.html ../../public_html/style.css >> ../../deploy-log.txt 2>&1
+    - /bin/cp -fv index.html script.js style.css ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/cp -Rfv paginas ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/cp -Rfv assets ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/ls -l --time-style=full-iso ../../public_html/index.html ../../public_html/style.css >> ../../deploy-log.txt 2>&1
     - /bin/echo "fim" >> ../../deploy-log.txt
