@@ -1,7 +1,9 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=../../public_html/
-    - /bin/cp index.html script.js style.css $DEPLOYPATH
-    - /bin/cp -R paginas $DEPLOYPATH
-    - /bin/cp -R assets $DEPLOYPATH
+    - /bin/pwd > ../../deploy-log.txt 2>&1
+    - /bin/ls -d ../../public_html >> ../../deploy-log.txt 2>&1
+    - /bin/cp index.html script.js style.css ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/cp -R paginas ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/cp -R assets ../../public_html/ >> ../../deploy-log.txt 2>&1
+    - /bin/echo "fim" >> ../../deploy-log.txt
