@@ -1,0 +1,8 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home1/rod96121/public_html/
+    - /bin/cp index.html script.js style.css $DEPLOYPATH
+    - /bin/cp -R paginas $DEPLOYPATH
+    - /bin/cp -R assets $DEPLOYPATH
+    - /bin/rm -f $DEPLOYPATH/paginas/server.js
