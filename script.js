@@ -987,6 +987,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ====================================================== */
     const VIT_SUBMITTED_KEY = 'alvorada_vitalidade_submitted';
     const VIT_VIP_DISMISSED_KEY = 'alvorada_vitalidade_vip_dismissed';
+    const WPP_FLOAT_NEVER_KEY = 'alvorada_wpp_float_never';
+    const VIT_LEAD_ID_KEY = 'alvorada_vitalidade_lead_id';
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const VALID_BR_DDDS = new Set([
         11, 12, 13, 14, 15, 16, 17, 18, 19,
@@ -1138,7 +1140,61 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) { }
     }
 
+    /* -----------------------------------------------------
+       FLOAT DO GRUPO DO WHATSAPP (para quem já enviou o cadastro)
+       - "×" fecha só nesta visita (volta a aparecer ao reentrar)
+       - "Não mostrar mais" dispensa para sempre (localStorage)
+       - Não aparece enquanto o popup VIP estiver aberto
+    ----------------------------------------------------- */
+    const wppFloat = document.getElementById('wppGroupFloat');
+    let wppFormSubmitted = false;
+    let wppFloatReady = false;
+    let wppFloatClosedThisVisit = false;
+    let wppFloatNeverShow = false;
+    try { wppFloatNeverShow = localStorage.getItem(WPP_FLOAT_NEVER_KEY) === '1'; } catch (err) { }
+
+    function refreshWppFloat() {
+        if (!wppFloat) return;
+        const vipEl = document.getElementById('vitalidadeVipOverlay');
+        const vipOpen = !!(vipEl && vipEl.classList.contains('is-open'));
+        const shouldShow = wppFloatReady && wppFormSubmitted && !wppFloatClosedThisVisit && !wppFloatNeverShow && !vipOpen;
+        wppFloat.classList.toggle('is-visible', shouldShow);
+        wppFloat.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+        wppFloat.querySelectorAll('a, button').forEach(el => {
+            if (shouldShow) el.removeAttribute('tabindex'); else el.setAttribute('tabindex', '-1');
+        });
+    }
+
+    if (wppFloat) {
+        wppFloat.querySelector('[data-wpp-float-close]')?.addEventListener('click', () => {
+            wppFloatClosedThisVisit = true;
+            refreshWppFloat();
+        });
+        wppFloat.querySelector('[data-wpp-float-never]')?.addEventListener('click', () => {
+            wppFloatNeverShow = true;
+            try { localStorage.setItem(WPP_FLOAT_NEVER_KEY, '1'); } catch (err) { }
+            refreshWppFloat();
+        });
+    }
+    setTimeout(() => { wppFloatReady = true; refreshWppFloat(); }, 1200);
+
+    // Contador único de cliques no botão do grupo (popup, formulários e float)
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest ? e.target.closest('[data-wpp-group]') : null;
+        if (!link) return;
+        let leadId = '';
+        try { leadId = localStorage.getItem(VIT_LEAD_ID_KEY) || ''; } catch (err) { }
+        fetch(`${API_BASE}/api/whatsapp-group-click`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ leadId }),
+            keepalive: true
+        }).catch(() => { });
+    });
+
     function setAllVitalidadeFormsState(isSubmitted) {
+        wppFormSubmitted = !!isSubmitted;
+        refreshWppFloat();
         vitFormControllers.forEach(ctrl => ctrl.setSubmittedState(isSubmitted));
         const vipNeverWrap = document.querySelector('#vitalidadeVipOverlay .vip-never-wrap');
         if (vipNeverWrap) {
@@ -1348,8 +1404,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     })
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                let savedLeadId = '';
+                try { savedLeadId = (await res.json()).id || ''; } catch (err) { }
 
-                try { localStorage.setItem(VIT_SUBMITTED_KEY, '1'); } catch (err) { }
+                try {
+                    localStorage.setItem(VIT_SUBMITTED_KEY, '1');
+                    if (savedLeadId) localStorage.setItem(VIT_LEAD_ID_KEY, savedLeadId);
+                } catch (err) { }
                 setAllVitalidadeFormsState(true);
                 showCustomToast('Cadastro confirmado para a Etapa Vitalidade! ❤️', false);
                 fireRedVipConfetti(true);
@@ -1418,6 +1479,7 @@ document.addEventListener('DOMContentLoaded', () => {
         vipOverlay.classList.add('is-open');
         vipOverlay.setAttribute('aria-hidden', 'false');
         lockPageScrollForVip();
+        refreshWppFloat();
         setTimeout(() => fireRedVipConfetti(false), 180);
     }
 
@@ -1426,6 +1488,7 @@ document.addEventListener('DOMContentLoaded', () => {
         vipOverlay.classList.remove('is-open');
         vipOverlay.setAttribute('aria-hidden', 'true');
         unlockPageScrollForVip();
+        refreshWppFloat();
     }
 
     if (vipOverlay) {

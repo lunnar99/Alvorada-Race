@@ -399,6 +399,36 @@
             display: inline-block;
         }
 
+        /* Dados mascarados: o texto real continua no DOM (copiar/arrastar pega o valor completo) */
+        .mask-real { font-size: 0; line-height: 0; }
+        .mask-dots { user-select: none; -webkit-user-select: none; letter-spacing: 1px; }
+        .email-copy {
+            background: none;
+            border: 1px dashed transparent;
+            border-radius: 6px;
+            color: inherit;
+            font: inherit;
+            padding: 2px 6px;
+            margin: -2px -6px;
+            cursor: copy;
+            text-align: left;
+        }
+        .email-copy:hover { border-color: var(--border); background: rgba(255, 255, 255, 0.05); }
+        .group-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: rgba(37, 211, 102, 0.14);
+            border: 1px solid rgba(37, 211, 102, 0.4);
+            color: #25d366;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
         .phone-link {
             display: inline-flex;
             align-items: center;
@@ -1129,6 +1159,13 @@
                             </div>
                             <div class="card-icon" style="background: rgba(99, 102, 241, 0.1); color: #6366f1;"><i class="fa-solid fa-hotel"></i></div>
                         </div>
+                        <div class="card stat-card">
+                            <div class="card-info">
+                                <h3>Grupo WhatsApp</h3>
+                                <div class="counter" id="whatsappGroupClicksCount" style="color: #25d366;">0</div>
+                            </div>
+                            <div class="card-icon" style="background: rgba(37, 211, 102, 0.1); color: #25d366;"><i class="fa-brands fa-whatsapp"></i></div>
+                        </div>
                     </div>
 
                     <!-- GRÁFICO 1: ACESSOS GERAIS -->
@@ -1342,9 +1379,14 @@
 
                 <!-- ABA 4: LEADS -->
                 <div id="tab-leads" class="tab-pane">
-                    <div class="card">
-                        <h2 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fa-solid fa-chart-column" style="color:var(--accent); margin-right:8px;"></i>Interesse por Etapa</h2>
-                        <div style="height: 250px; position: relative;"><canvas id="stagesChart"></canvas></div>
+                    <div class="stats-grid" style="margin-bottom: 25px;">
+                        <div class="card stat-card">
+                            <div class="card-info">
+                                <h3>Total de Leads</h3>
+                                <div class="counter" id="totalLeads" style="color: #38bdf8;">0</div>
+                            </div>
+                            <div class="card-icon" style="background: rgba(56, 189, 248, 0.1); color: #38bdf8;"><i class="fa-solid fa-users"></i></div>
+                        </div>
                     </div>
 
                     <div class="card" style="padding: 0; overflow: hidden;">
@@ -1354,7 +1396,7 @@
                                 <option value="all">Todas as Etapas</option>
                             </select>
                         </div>
-                        <div class="table-container" style="border: none; border-radius: 0;">
+                        <div class="table-container" style="border: none; border-radius: 0; max-height: none; overflow-y: visible;">
                             <table>
                                 <thead>
                                     <tr>
@@ -1716,6 +1758,12 @@
                             <div class="counter" id="histHotel" style="font-size: 1.5rem; color:#6366f1;">0</div>
                         </div>
                     </div>
+                    <div class="card" style="padding: 15px;">
+                        <div class="card-info">
+                            <h3 style="font-size: 0.75rem;">Grupo WhatsApp</h3>
+                            <div class="counter" id="histWhatsappGroup" style="font-size: 1.5rem; color:#25d366;">0</div>
+                        </div>
+                    </div>
                 </div>
                 <h4 style="margin: 15px 0 10px 0; color: var(--text-muted);">Banners da Etapa</h4>
                 <div id="histBannersList" style="display: flex; flex-direction: column; gap: 10px; max-height: 200px; overflow-y: auto; background: var(--bg-secondary); padding: 10px; border-radius: 8px;">
@@ -1843,7 +1891,6 @@
         let globalData = null;
         let accessChartInstance = null;
         let urgencyChartInstance = null;
-        let stagesChartInstance = null;
         let kitsData = [];
         let kitsFilter = 'all';
 
@@ -1872,9 +1919,6 @@
             }
             if (tabId === 'tab-kits') {
                 carregarKitVisualAdmin();
-            }
-            if (tabId === 'tab-leads' && globalData) {
-                setTimeout(() => { renderStagesChart(globalData.leads || []); }, 100);
             }
         }
 
@@ -1907,6 +1951,8 @@
                 document.getElementById('instagramClicksCount').innerText = globalData.instagramClicks || 0;
                 const hotelCounter = document.getElementById('hotelClicksCount');
                 if (hotelCounter) hotelCounter.innerText = globalData.hotelClicks || 0;
+                const whatsappGroupCounter = document.getElementById('whatsappGroupClicksCount');
+                if (whatsappGroupCounter) whatsappGroupCounter.innerText = globalData.whatsappGroupClicks || 0;
 
                 const urgLog = globalData.urgencyClicksLog || [];
                 document.getElementById('urgencyClicksTotal').innerText = urgLog.length;
@@ -1919,9 +1965,6 @@
                     if (document.getElementById('tab-dashboard').classList.contains('active')) {
                         renderAccessChart();
                         renderUrgencyChart();
-                    }
-                    if (document.getElementById('tab-leads').classList.contains('active')) {
-                        renderStagesChart(globalData.leads || []);
                     }
                 }, 100);
 
@@ -2353,6 +2396,55 @@
         /* =====================================================
            LEADS E GRÁFICOS DE ETAPA
         ====================================================== */
+        function escapeLeadHTML(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m])); }
+        // Parte oculta: o valor real fica no DOM (invisível, sem largura) e os pontos não são selecionáveis,
+        // então arrastar + copiar devolve o valor completo, sem censura.
+        function maskedSpan(realText) {
+            return `<span class="mask-real">${escapeLeadHTML(realText)}</span><span class="mask-dots" aria-hidden="true">${'•'.repeat(realText.length)}</span>`;
+        }
+        function maskPhoneHTML(phone) {
+            const text = String(phone);
+            const totalDigits = (text.match(/\d/g) || []).length;
+            if (totalDigits < 8) return escapeLeadHTML(text);
+            const hideFrom = 3, hideTo = totalDigits - 2; // esconde ~metade dos dígitos (mantém DDD, 9 e os 2 últimos)
+            let out = '', run = '', idx = 0;
+            const flush = () => { if (run) { out += maskedSpan(run); run = ''; } };
+            for (const ch of text) {
+                if (/\d/.test(ch)) {
+                    if (idx >= hideFrom && idx < hideTo) run += ch; else { flush(); out += escapeLeadHTML(ch); }
+                    idx++;
+                } else { flush(); out += escapeLeadHTML(ch); }
+            }
+            flush();
+            return out;
+        }
+        function maskEmailHTML(email) {
+            const text = String(email);
+            const at = text.lastIndexOf('@');
+            if (at < 2) { const v = Math.ceil(text.length / 2); return escapeLeadHTML(text.slice(0, v)) + maskedSpan(text.slice(v)); }
+            const local = text.slice(0, at), domain = text.slice(at);
+            const visible = Math.ceil(local.length / 2);
+            return escapeLeadHTML(local.slice(0, visible)) + maskedSpan(local.slice(visible)) + escapeLeadHTML(domain);
+        }
+        async function copyTextToClipboard(text) {
+            try { await navigator.clipboard.writeText(text); return true; } catch (e) { }
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                return ok;
+            } catch (e) { return false; }
+        }
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest ? e.target.closest('[data-copy-email]') : null;
+            if (!btn) return;
+            const sel = window.getSelection();
+            if (sel && !sel.isCollapsed) return; // quem está selecionando/arrastando texto não dispara a cópia
+            const ok = await copyTextToClipboard(btn.getAttribute('data-copy-email'));
+            Swal.fire({ toast: true, position: 'bottom-end', icon: ok ? 'success' : 'error', title: ok ? 'E-mail copiado!' : 'Não foi possível copiar.', showConfirmButton: false, timer: 1800, background: '#0f172a', color: ok ? '#10b981' : '#ef4444' });
+        });
         function filterLeadsTable() { if (globalData) renderLeads(globalData.leads); }
         function renderLeads(leads) {
             const tbody = document.getElementById('leadsTable');
@@ -2373,11 +2465,16 @@
                 const waPhone = cleanPhone && !cleanPhone.startsWith('55') && cleanPhone.length <= 11 ? `55${cleanPhone}` : cleanPhone;
                 const escapeHTML = (str) => String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
 
+                const hasEmail = item.lead.email && item.lead.email !== 'Não informado';
+                const joinedBadge = item.lead.whatsappJoined
+                    ? `<br><span class="group-badge" title="${escapeHTML(item.lead.whatsappJoinedAt ? 'Clicou em ' + item.lead.whatsappJoinedAt : 'Clicou em entrar no grupo')}"><i class="fa-brands fa-whatsapp"></i> Clicou no grupo</span>`
+                    : '';
+
                 tbody.innerHTML += `
                     <tr>
-                        <td><strong>${escapeHTML(item.lead.name || 'N/A')}</strong></td>
-                        <td>${item.lead.phone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener noreferrer" class="phone-link"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(item.lead.phone)}</a>` : 'N/A'}</td>
-                        <td>${escapeHTML(item.lead.email || 'Não informado')}</td>
+                        <td><strong>${escapeHTML(item.lead.name || 'N/A')}</strong>${joinedBadge}</td>
+                        <td>${item.lead.phone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener noreferrer" class="phone-link" draggable="false"><i class="fa-brands fa-whatsapp"></i><span>${maskPhoneHTML(item.lead.phone)}</span></a>` : 'N/A'}</td>
+                        <td>${hasEmail ? `<button type="button" class="email-copy" data-copy-email="${escapeHTML(item.lead.email)}" title="Clique para copiar o e-mail">${maskEmailHTML(item.lead.email)}</button>` : 'Não informado'}</td>
                         <td><span class="badge">${escapeHTML(item.lead.stage || 'Geral')}</span></td>
                         <td style="color: var(--text-muted); font-size: 0.85rem;">${escapeHTML(item.lead.date || '—')}</td>
                         <td><button type="button" class="btn-table-action btn-table-delete" onclick="excluirLead(${item.index})" title="Excluir lead"><i class="fa-solid fa-trash"></i></button></td>
@@ -2402,20 +2499,6 @@
                     if (res.ok) { await Swal.fire({ title: 'Deletado!', icon: 'success', background: '#1e293b', color: '#f8fafc', confirmButtonColor: '#10b981' }); fetchDashboardData(); }
                 } catch (err) { console.error(err); }
             }
-        }
-        function renderStagesChart(leads) {
-            const canvas = document.getElementById('stagesChart');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const stagesGroup = {};
-            leads.forEach(l => { const stageName = l.stage || 'Geral'; stagesGroup[stageName] = (stagesGroup[stageName] || 0) + 1; });
-            const labels = Object.keys(stagesGroup);
-            const data = Object.values(stagesGroup);
-            if (stagesChartInstance) { stagesChartInstance.destroy(); }
-            stagesChartInstance = new Chart(ctx, {
-                type: 'bar', data: { labels, datasets: [{ label: 'Inscrições', data, backgroundColor: '#38bdf8', borderRadius: 6 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8', stepSize: 1 } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
-            });
         }
 
         /* =====================================================
@@ -3338,6 +3421,9 @@
             
             const histHotel = document.getElementById('histHotel');
             if(histHotel) histHotel.innerText = hist.hotelClicks || 0;
+
+            const histWhatsappGroup = document.getElementById('histWhatsappGroup');
+            if(histWhatsappGroup) histWhatsappGroup.innerText = hist.whatsappGroupClicks || 0;
 
             const banners = hist.activeBanners || [];
             if (banners.length === 0) {

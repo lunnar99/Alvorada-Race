@@ -12,7 +12,7 @@
     <title>Alvorada Race</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
 
-    <link rel="stylesheet" href="style.css?v=5.6">
+    <link rel="stylesheet" href="style.css?v=5.7">
 
     <link rel="icon" href="assets/LOGO RACE BRANCA COLOR.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +20,7 @@
     <!-- BIBLIOTECA PARA OS CONFETES DO EQUILÍBRIO -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
-    <script src="script.js?v=6.5" defer></script>
+    <script src="script.js?v=6.6" defer></script>
 
     <!-- Meta Pixel Code -->
     <script>
@@ -359,6 +359,13 @@
                                     </div>
                                     <h4>Obrigado por fazer parte!</h4>
                                     <p>Seus dados foram registrados com sucesso para a <strong>Etapa Vitalidade (2027)</strong>.</p>
+                                    <div class="wpp-invite">
+                                        <p class="wpp-invite-text">Entre no nosso grupo do WhatsApp e receba as novidades em primeira mão!</p>
+                                        <a href="https://whatsapp.com/channel/0029Vb9R7h97j6fzAErD332O" class="wpp-group-btn" data-wpp-group target="_blank" rel="noopener noreferrer">
+                                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                            <span>Entrar no grupo do WhatsApp</span>
+                                        </a>
+                                    </div>
                                     <button type="button" id="vitalidadeResetFormBtn" class="vitalidade-reset-btn" data-vit-reset>
                                         Enviar outro
                                     </button>
@@ -1487,6 +1494,13 @@
                                 </div>
                                 <h4>Obrigado por fazer parte!</h4>
                                 <p>Seus dados foram registrados com sucesso para a <strong>Etapa Vitalidade (2027)</strong>.</p>
+                                <div class="wpp-invite">
+                                    <p class="wpp-invite-text">Entre no nosso grupo do WhatsApp e receba as novidades em primeira mão!</p>
+                                    <a href="https://whatsapp.com/channel/0029Vb9R7h97j6fzAErD332O" class="wpp-group-btn" data-wpp-group target="_blank" rel="noopener noreferrer">
+                                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                        <span>Entrar no grupo do WhatsApp</span>
+                                    </a>
+                                </div>
                                 <button type="button" class="vitalidade-reset-btn" data-vit-reset>
                                     Enviar outro
                                 </button>
@@ -1881,6 +1895,13 @@
                         </div>
                         <h4>Obrigado por fazer parte!</h4>
                         <p>Seu acesso <strong class="vip-highlight-text">VIP</strong> para a <strong>Próxima corrida: Vitalidade (2027)</strong> com <strong class="vip-highlight-text">Condições especiais</strong> está garantido.</p>
+                        <div class="wpp-invite">
+                            <p class="wpp-invite-text">Entre no nosso grupo do WhatsApp e receba as novidades em primeira mão!</p>
+                            <a href="https://whatsapp.com/channel/0029Vb9R7h97j6fzAErD332O" class="wpp-group-btn" data-wpp-group target="_blank" rel="noopener noreferrer">
+                                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                                <span>Entrar no grupo do WhatsApp</span>
+                            </a>
+                        </div>
                         <div class="vip-success-actions">
                             <button type="button" class="vip-reset-btn" data-vit-reset>
                                 Enviar outro
@@ -1911,6 +1932,23 @@
             </div>
         </div>
     </div>
+
+    <!-- FLOAT: CONVITE PARA O GRUPO DO WHATSAPP (aparece para quem já enviou o cadastro) -->
+    <aside id="wppGroupFloat" class="wpp-float" aria-hidden="true" aria-label="Convite para o grupo do WhatsApp">
+        <button type="button" class="wpp-float-close" data-wpp-float-close aria-label="Fechar convite">&times;</button>
+        <div class="wpp-float-head">
+            <span class="wpp-float-icon" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
+            <div class="wpp-float-copy">
+                <strong>Obrigado por se inscrever!</strong>
+                <span>Acesse nosso grupo do WhatsApp!</span>
+            </div>
+        </div>
+        <a href="https://whatsapp.com/channel/0029Vb9R7h97j6fzAErD332O" class="wpp-group-btn wpp-float-btn" data-wpp-group target="_blank" rel="noopener noreferrer" tabindex="-1">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+            <span>Entrar no grupo</span>
+        </a>
+        <button type="button" class="wpp-float-never" data-wpp-float-never tabindex="-1">Não mostrar mais</button>
+    </aside>
 
     <!-- MODAL DO CUPOM -->
     <div id="couponOverlay" class="coupon-overlay" aria-hidden="true">
